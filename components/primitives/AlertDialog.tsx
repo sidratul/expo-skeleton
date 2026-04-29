@@ -1,0 +1,73 @@
+import { Modal as RNModal, Pressable, View } from 'react-native';
+
+import { useAppTheme } from '@/theme';
+
+import { Button } from './Button';
+import { TextHeading, TextMuted } from './Typography';
+import type { AlertOptions } from './overlay.types';
+
+type AlertDialogProps = AlertOptions & {
+  visible: boolean;
+  onClose: () => void;
+};
+
+export function AlertDialog({
+  visible,
+  title,
+  description,
+  confirmLabel = 'OK',
+  cancelLabel,
+  onConfirm,
+  onCancel,
+  onClose,
+}: AlertDialogProps) {
+  const theme = useAppTheme();
+
+  async function handleConfirm() {
+    await onConfirm?.();
+    onClose();
+  }
+
+  async function handleCancel() {
+    await onCancel?.();
+    onClose();
+  }
+
+  return (
+    <RNModal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable
+        onPress={handleCancel}
+        style={{
+          flex: 1,
+          justifyContent: 'center',
+          padding: 20,
+          backgroundColor: theme.colors.overlay,
+        }}>
+        <Pressable
+          onPress={(event) => event.stopPropagation()}
+          style={{
+            gap: 16,
+            borderRadius: 22,
+            backgroundColor: theme.colors.surface,
+            padding: 18,
+          }}>
+          <View style={{ gap: 6 }}>
+            <TextHeading>{title}</TextHeading>
+            {description ? <TextMuted>{description}</TextMuted> : null}
+          </View>
+
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            {cancelLabel ? (
+              <View style={{ flex: 1 }}>
+                <Button label={cancelLabel} variant="secondary" onPress={() => void handleCancel()} />
+              </View>
+            ) : null}
+            <View style={{ flex: 1 }}>
+              <Button label={confirmLabel} onPress={() => void handleConfirm()} />
+            </View>
+          </View>
+        </Pressable>
+      </Pressable>
+    </RNModal>
+  );
+}
